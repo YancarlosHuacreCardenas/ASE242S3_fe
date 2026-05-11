@@ -1,0 +1,76 @@
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-title">{{ title }}</div>
+      <button class="modal-close" (click)="onCancel()">✕</button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <!-- Categoría -->
+        <div class="form-group">
+          <label for="f-cat">Categoría</label>
+          <select id="f-cat" class="form-select" [(ngModel)]="form.categoryId" name="categoryId">
+            <option *ngFor="let cat of categories" [value]="cat.categoryId">{{ cat.categoryName }}</option>
+          </select>
+        </div>
+
+        <!-- Nombre del Producto -->
+        <div class="form-group form-full">
+          <label for="f-name">Nombre del Producto *</label>
+          <input
+            id="f-name"
+            class="form-input"
+            type="text"
+            placeholder="Ej: Arándano Biloxi"
+            [(ngModel)]="form.productName"
+            name="productName"
+          >
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-group form-full">
+          <label for="f-desc">Descripción</label>
+          <textarea
+            id="f-desc"
+            class="form-input"
+            rows="3"
+            placeholder="Descripción del producto.."
+            [(ngModel)]="form.description"
+            name="description"
+          ></textarea>
+        </div>
+
+        <!-- Precio y Stock Actual -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="f-price">Precio (S/)</label>
+            <input id="f-price" class="form-input" type="number" [(ngModel)]="form.price" name="price" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="f-stock">Stock Actual</label>
+            <input id="f-stock" class="form-input" type="number" [(ngModel)]="form.availableStock" name="availableStock" placeholder="0">
+          </div>
+        </div>
+
+        <!-- Unidad -->
+        <div class="form-group">
+          <label for="f-unit">Unidad</label>
+          <input id="f-unit" class="form-input" type="text" [(ngModel)]="form.unitMeansurement" name="unitMeansurement" placeholder="planta">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="btn btn-cancel" type="button" (click)="onCancel()">Cancelar</button>
+      <button class="btn btn-submit" type="button" (click)="onSave()">{{ saveLabel }}</button>
+    </div>
+
+  </div>
+</div>

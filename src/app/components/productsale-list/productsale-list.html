@@ -1,0 +1,174 @@
+<div class="page-container">
+
+  <!-- ── Header ── -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Productos para Venta</h1>
+      <p class="page-subtitle">{{ stats.total }} productos registrados</p>
+    </div>
+    <button class="btn-new" (click)="openCreate()">
+      <span>+</span> Nuevo Producto
+    </button>
+  </div>
+
+  <!-- ── Stats Grid ── -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon icon-purple">📦</div>
+      <div class="stat-info">
+        <div class="stat-label">Total Productos</div>
+        <div class="stat-value">{{ stats.total }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-green">✓</div>
+      <div class="stat-info">
+        <div class="stat-label">Activos</div>
+        <div class="stat-value text-green">{{ stats.total - stats.deleted }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-amber">⚠</div>
+      <div class="stat-info">
+        <div class="stat-label">Bajo Stock</div>
+        <div class="stat-value text-amber">{{ stats.lowStock }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-red">✕</div>
+      <div class="stat-info">
+        <div class="stat-label">Agotados</div>
+        <div class="stat-value text-red">{{ stats.outOfStock }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Filters ── -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="11" cy="11" r="8" stroke-width="2.5"></circle>
+        <path d="M21 21l-4.35-4.35" stroke-width="2.5"></path>
+      </svg>
+      <input 
+        class="search-input"
+        type="text" 
+        placeholder="Buscar producto, código, categoría..." 
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearch($event)"
+      >
+    </div>
+    
+    <div class="filter-wrapper">
+      <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M4 6h16M7 12h10M10 18h4" stroke-width="2.5" stroke-linecap="round"></path>
+      </svg>
+      <select class="filter-select" [(ngModel)]="filterCategory" (ngModelChange)="onFilterCategoryChange()">
+        <option value="">Todas las categorías</option>
+        <option *ngFor="let cat of categories" [value]="cat.categoryId">{{ cat.categoryName }}</option>
+      </select>
+    </div>
+
+    <div class="results-badge">
+      <span class="count">{{ filteredProducts.length }}</span>
+      <span class="label">resultados</span>
+    </div>
+  </div>
+
+  <!-- ── Card Grid ── -->
+  <div class="products-grid">
+    @for (p of paginatedProducts; track p.productsSaleId) {
+      <div class="product-card">
+        <!-- Status Badge -->
+        <div class="status-badge" [ngClass]="p.deletedAt ? 'inactive' : (p.availableStock < 10 ? 'low-stock' : 'active')">
+          <span class="dot"></span>
+          {{ p.deletedAt ? 'Inactivo' : (p.availableStock < 10 ? 'Bajo Stock' : 'Activo') }}
+        </div>
+
+        <!-- Icon -->
+        <div class="product-icon">📦</div>
+
+        <!-- Info -->
+        <div class="product-name">{{ p.productName }}</div>
+        <div class="product-meta">ID-{{ p.productsSaleId }} · {{ p.category.categoryName }}</div>
+
+        <!-- Data Boxes -->
+        <div class="data-boxes">
+          <div class="data-box price-box">
+            <span class="box-label">Precio</span>
+            <span class="box-value">S/ {{ p.price }}</span>
+          </div>
+          <div class="data-box stock-box">
+            <span class="box-label">Stock</span>
+            <span class="box-value text-green">{{ p.availableStock }} {{ p.unitMeansurement }}</span>
+          </div>
+        </div>
+
+        <!-- Warning if low stock -->
+        @if (p.availableStock < 10) {
+          <div class="stock-warning">
+            ⚠ Stock mínimo: 10 {{ p.unitMeansurement }}
+          </div>
+        }
+
+        <div class="card-actions">
+          @if (!p.deletedAt) {
+            <button class="action-btn edit" (click)="openEdit(p.productsSaleId!)">
+              <span>📝</span> Editar
+            </button>
+            <button class="action-btn delete" (click)="openDelete(p.productsSaleId!)">
+              <span>🗑️</span> Eliminar
+            </button>
+          } @else {
+            <button class="action-btn restore" (click)="onRestoreProduct(p.productsSaleId!)">
+              <span>🔄</span> Restaurar
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ── Pagination ── -->
+  <div class="pagination">
+    @for (page of pageNumbers; track page) {
+      <button 
+        class="page-btn" 
+        [class.active]="page === currentPage"
+        (click)="goToPage(page)"
+      >
+        {{ page }}
+      </button>
+    }
+  </div>
+
+</div>
+
+<!-- ── Modals ── -->
+@if (modalMode === 'create' || modalMode === 'edit') {
+  <app-productsale-form
+    [mode]="modalMode"
+    [product]="selectedProduct"
+    (save)="onSaveProduct($event)"
+    (cancel)="closeModal()"
+  />
+}
+
+@if (modalMode === 'delete' && selectedProduct) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-sm" (click)="$event.stopPropagation()">
+      <h3>Eliminar Producto</h3>
+      <p>¿Estás seguro de eliminar <b>{{ selectedProduct.productName }}</b>?</p>
+      <div class="modal-btns">
+        <button class="btn-ghost" (click)="closeModal()">Cancelar</button>
+        <button class="btn-danger" (click)="onDeleteProduct()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="toast-container">
+  @for (t of toasts; track t.id) {
+    <div class="toast" [ngClass]="t.type">{{ t.msg }}</div>
+  }
+</div>

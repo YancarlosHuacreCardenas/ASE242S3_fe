@@ -1,0 +1,13 @@
+# Levantar: docker-compose -f docker-compose-fe.yml up -d
+# Eliminar: docker-compose -f docker-compose-fe.yml down
+
+services:
+  frontend-berrycontrol:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: yancarlos18/berrycontrol-fe:latest
+    ports:
+      - "4200:80"
+    container_name: frontend-berrycontrol
+    restart: always

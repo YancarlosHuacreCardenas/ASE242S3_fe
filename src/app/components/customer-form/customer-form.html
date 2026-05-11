@@ -1,0 +1,138 @@
+<div class="modal-overlay" (click)="onCancel()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">{{ title }}</div>
+        <div class="modal-subtitle">{{ subtitle }}</div>
+      </div>
+      <button class="modal-close" (click)="onCancel()">✕</button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      <!-- Sección: Información general -->
+      <div class="form-section-title">Información general</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="f-nombre">Nombre *</label>
+          <input
+            id="f-nombre"
+            class="form-input"
+            [class.input-error]="errors['customerName']"
+            type="text"
+            placeholder="Ej: Juan"
+            [(ngModel)]="form.customerName"
+            name="customerName"
+          >
+          @if (errors['customerName']) {
+            <span class="field-error">{{ errors['customerName'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-apellido">Apellido</label>
+          <input
+            id="f-apellido"
+            class="form-input"
+            type="text"
+            placeholder="Ej: Pérez"
+            [(ngModel)]="form.customerLastname"
+            name="customerLastname"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="f-doc">Documento *</label>
+          <input
+            id="f-doc"
+            class="form-input"
+            [class.input-error]="errors['customerNumber']"
+            type="text"
+            placeholder="12345678"
+            [(ngModel)]="form.customerNumber"
+            name="customerNumber"
+          >
+          @if (errors['customerNumber']) {
+            <span class="field-error">{{ errors['customerNumber'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-tipo">Tipo *</label>
+          <select id="f-tipo" class="form-select" [(ngModel)]="form.customerType" name="customerType">
+            <option value="PERSONA">Persona</option>
+            <option value="EMPRESA">Empresa</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-divider"></div>
+
+      <!-- Sección: Datos de contacto -->
+      <div class="form-section-title">Datos de contacto</div>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="f-email">Email *</label>
+          <input
+            id="f-email"
+            class="form-input"
+            [class.input-error]="errors['email']"
+            type="email"
+            placeholder="contacto@empresa.com"
+            [(ngModel)]="form.email"
+            name="email"
+          >
+          @if (errors['email']) {
+            <span class="field-error">{{ errors['email'] }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="f-telefono">Teléfono *</label>
+          <input
+            id="f-telefono"
+            class="form-input"
+            [class.input-error]="errors['phone']"
+            type="text"
+            placeholder="987654321"
+            [(ngModel)]="form.phone"
+            name="phone"
+          >
+          @if (errors['phone']) {
+            <span class="field-error">{{ errors['phone'] }}</span>
+          }
+        </div>
+
+        <div class="form-group form-full">
+          <label for="f-address">Dirección *</label>
+          <input
+            id="f-address"
+            class="form-input"
+            [class.input-error]="errors['address']"
+            type="text"
+            placeholder="Av. Las Magnolias 123..."
+            [(ngModel)]="form.address"
+            name="address"
+          >
+          @if (errors['address']) {
+            <span class="field-error">{{ errors['address'] }}</span>
+          }
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="btn btn-ghost" type="button" (click)="onCancel()">Cancelar</button>
+      <button class="btn btn-primary" type="button" (click)="onSave()">{{ saveLabel }}</button>
+    </div>
+
+  </div>
+</div>
